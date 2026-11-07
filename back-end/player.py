@@ -12,7 +12,8 @@ class HumanPlayer(Player):
     def getMove(self, game):
         #se vogliamo inserire il nostro simbolo la cella deve essere VALIDA, ovvero vuota e non occupata da un altro simbolo
 
-
+        valid_square = False
+        value = None
         while not valid_square:
             square = input(self.symbol + " è il tuo turno! Scegli una cella (0-8): ")
             try:
