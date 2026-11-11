@@ -1,4 +1,4 @@
-from player import HumanPlayer, RandomComputerPlayer
+from player import GeniusComputerPlayer, HumanPlayer, RandomComputerPlayer
 from game import Tris
 import time
 
@@ -28,7 +28,7 @@ def play(game, x_player, o_player, print_game=True):
         print("È un pareggio!")
 
 if __name__ == '__main__':
-    x_player = RandomComputerPlayer('X')
+    x_player = GeniusComputerPlayer('X')
     o_player = HumanPlayer('O')
     t = Tris()
     play(t, x_player, o_player, print_game=True)
