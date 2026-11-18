@@ -47,7 +47,7 @@ class GeniusComputerPlayer(Player):
         else:
             square = self.minimax(game, self.symbol)['position']
         return square
-    
+
     def minimax(self, state, player):
         #inizializzare un max_player (vogliamo massimizzare il num di vittorie: dev e vincere)
         #inizializzare un min_player (vogliamo minimizzare il num di vittorie: deve perdere)
@@ -101,3 +101,32 @@ class SemiGeniusComputerPlayer(Player): #TO DO: implementare una strategia più 
         # For example, choose a random available move
         square = random.choice(game.availableMoves())
         return square
+
+class SemiGeniusComputerPlayer(Player):
+    def __init__(self, symbol):
+        super().__init__(symbol)
+
+    def getMove(self, game):
+        opponent = 'O' if self.symbol == 'X' else 'X'
+
+        # 1. Se posso vincere con una mossa, la faccio
+        for square in game.availableMoves():
+            if self.isWinningMove(game, square, self.symbol):
+                return square
+
+        # 2. Se l'avversario puo' vincere, lo blocco
+        for square in game.availableMoves():
+            if self.isWinningMove(game, square, opponent):
+                return square
+
+        # 3. Altrimenti: centro se libero, poi mossa casuale
+        if 4 in game.availableMoves():
+            return 4
+        return random.choice(game.availableMoves())
+
+    def isWinningMove(self, game, square, symbol):
+        # Prova la mossa, controlla la vittoria, poi la annulla
+        game.board[square] = symbol
+        result = game.win(square, symbol)
+        game.board[square] = ' '
+        return result
