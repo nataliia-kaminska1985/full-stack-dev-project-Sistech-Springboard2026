@@ -92,16 +92,6 @@ class GeniusComputerPlayer(Player):
 
         return best
 
-class SemiGeniusComputerPlayer(Player): #TO DO: implementare una strategia più intelligente per il giocatore semi-genio ma che faccia ancora errori, ad esempio scegliendo mosse casuali ma con una probabilità di fare la mossa migliore
-    def __init__(self, symbol):
-        super().__init__(symbol)
-
-    def getMove(self, game):
-        # Implement a simple strategy for the semi-genius player
-        # For example, choose a random available move
-        square = random.choice(game.availableMoves())
-        return square
-
 class SemiGeniusComputerPlayer(Player):
     def __init__(self, symbol):
         super().__init__(symbol)
