@@ -1,13 +1,14 @@
 import os
 import sys
 import tkinter as tk
+from tkinter import ttk
 
 # Permette di importare i file dalla cartella back-end
 sys.path.append(os.path.join(os.path.dirname(__file__), '..', 'back-end'))
 
 from game import Tris
 from player import RandomComputerPlayer, SemiGeniusComputerPlayer, GeniusComputerPlayer
-from stats import saveStats
+from stats import saveStats, loadStats
 
 # Colori dell'interfaccia
 BG_COLOR = "#A1ECDA"       # sfondo della finestra
@@ -23,6 +24,7 @@ class TrisGUI:
     def __init__(self, root):
         self.root = root
         self.root.title("Tris")
+        self.root.protocol("WM_DELETE_WINDOW", self.endGame)
         self.root.configure(bg=BG_COLOR, padx=20, pady=20)
         self.game = Tris()
         self.level = tk.StringVar(value="medio")
@@ -33,6 +35,7 @@ class TrisGUI:
         self.human_score = 0
         self.computer_score = 0
         self.total_games = 0
+        self.current_player = "X"  # di chi e' il turno (modalita' 2 giocatori)
 
         # --- Frame 1: stato (di chi e' il turno / chi ha vinto) ---
         status_frame = tk.Frame(root, bg=BG_COLOR)
@@ -55,7 +58,8 @@ class TrisGUI:
         # --- Frame 3: scelta del livello ---
         level_frame = tk.Frame(root, bg=BG_COLOR)
         level_frame.pack(pady=10)
-        for text, value in [("Facile", "facile"), ("Medio", "medio"), ("Difficile", "difficile")]:
+        for text, value in [("Facile", "facile"), ("Medio", "medio"),
+                    ("Difficile", "difficile"), ("2 giocatori", "2giocatori")]:
             tk.Radiobutton(level_frame, text=text, variable=self.level, value=value,
                            command=self.reset, bg=BG_COLOR, fg=TEXT_COLOR,
                            activebackground=BG_COLOR).pack(side="left", padx=5)
@@ -69,6 +73,9 @@ class TrisGUI:
         tk.Button(controls_frame, text="Fine gioco", command=self.endGame,
                   bg=BUTTON_COLOR, fg=BUTTON_TEXT, relief="flat", padx=10, pady=5
                   ).pack(side="left", padx=5)
+        tk.Button(controls_frame, text="Statistiche", command=self.showStats,
+          bg=BUTTON_COLOR, fg=BUTTON_TEXT, relief="flat", padx=10, pady=5
+          ).pack(side="left", padx=5)
 
         # --- Frame 5: punteggio ---
         score_frame = tk.Frame(root, bg=BG_COLOR)
@@ -78,6 +85,10 @@ class TrisGUI:
         self.score_label.pack()
 
     def humanMove(self, square):
+        if self.level.get() == "2giocatori":
+            self.twoPlayersMove(square)
+            return
+
         if self.game.current_winner or not self.game.makeMove(square, self.human_symbol):
             return  # partita finita o cella occupata
         self.updateBoard()
@@ -95,6 +106,15 @@ class TrisGUI:
         self.game.makeMove(move, self.computer_symbol)
         self.updateBoard()
         self.checkEnd()
+
+    def twoPlayersMove(self, square):
+        if self.game.current_winner or not self.game.makeMove(square, self.current_player):
+            return  # partita finita o cella occupata
+        self.updateBoard()
+        if not self.checkEnd():
+            # cambia giocatore: X -> O, O -> X
+            self.current_player = "O" if self.current_player == "X" else "X"
+            self.status.config(text=f"Tocca a {self.current_player}")
 
     def updateBoard(self):
         for i in range(9):
@@ -121,23 +141,44 @@ class TrisGUI:
         return False
 
     def updateScore(self):
-        self.score_label.config(
-            text=f"Tu: {self.human_score} | Computer: {self.computer_score} | Partite: {self.total_games}")
+        if self.level.get() == "2giocatori":
+            text = f"X: {self.human_score} | O: {self.computer_score} | Partite: {self.total_games}"
+        else:
+            text = f"Tu: {self.human_score} | Computer: {self.computer_score} | Partite: {self.total_games}"
+        self.score_label.config(text=text)
 
     def reset(self):
         self.game = Tris()
         self.updateBoard()
         self.status.config(text="Tocca a te (X)")
+        self.current_player = "X"
 
     def endGame(self):
         # Salva i punteggi nel file CSV sul Desktop (solo se si e' giocato almeno una partita)
         if self.total_games > 0:
-            saveStats(self.human_score, self.human_symbol,
+            saveStats(self.level.get(), self.human_score, self.human_symbol,
                       self.computer_score, self.computer_symbol, self.total_games)
         self.root.destroy()  # chiude la finestra
 
 
-if __name__ == "__main__":
-    root = tk.Tk()
-    TrisGUI(root)
-    root.mainloop()
+    def showStats(self):
+        window = tk.Toplevel(self.root)  # nuova finestra
+        window.title("Statistiche")
+        columns = ("ID", "Livello", "X", "O", "Pareggi", "Partite", "Data")
+        table = ttk.Treeview(window, columns=columns, show="headings")
+        for col in columns:
+            table.heading(col, text=col)
+            table.column(col, width=80, anchor="center")
+        table.column("Data", width=150)
+        for row in loadStats():
+            game_id, mode, h_score, h_sym, c_score, c_sym, total, ts = row
+            draws = int(total) - int(h_score) - int(c_score)  # pareggi
+            table.insert("", "end", values=(game_id, mode, h_score, c_score, draws, total, ts))
+        table.pack(padx=10, pady=10)
+        # Sessione in corso (non ancora salvata nel file)
+        if self.total_games > 0:
+            draws = self.total_games - self.human_score - self.computer_score
+            table.insert("", "end", values=("in corso", self.level.get(), self.human_score,
+                                            self.computer_score, draws, self.total_games, "adesso"))
+        table.pack(padx=10, pady=10)
+

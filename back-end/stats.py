@@ -3,7 +3,7 @@ from datetime import datetime
 from pathlib import Path
 
 # Intestazione (header) del file CSV
-HEADER = ["game_id", "human_score", "human_symbol",
+HEADER = ["game_id", "game_mode", "human_score", "human_symbol",
           "computer_score", "computer_symbol", "total_games", "timestamp"]
 
 
@@ -28,15 +28,26 @@ def getNextGameId():
     return len(rows)
 
 
-def saveStats(human_score, human_symbol, computer_score, computer_symbol, total_games):
+
+
+def saveStats(game_mode, human_score, human_symbol, computer_score, computer_symbol, total_games):
     game_id = getNextGameId()
     file_exists = STATS_FILE.exists()
 
     # "a" = append: aggiunge una riga in fondo, senza cancellare le precedenti
     with open(STATS_FILE, "a", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f)
+        writer = csv.writer(f, delimiter=";")  # ; perché Excel italiano separa le colonne con ;
         if not file_exists:
             writer.writerow(HEADER)  # l'header si scrive solo la prima volta
-        writer.writerow([game_id, human_score, human_symbol,
+        writer.writerow([game_id, game_mode, human_score, human_symbol,
                          computer_score, computer_symbol, total_games,
                          datetime.now().strftime("%Y-%m-%d %H:%M:%S")])
+
+
+def loadStats():
+    # Legge tutte le partite salvate (senza l'header)
+    if not STATS_FILE.exists():
+        return []
+    with open(STATS_FILE, "r", newline="", encoding="utf-8") as f:
+        rows = list(csv.reader(f, delimiter=";"))
+    return rows[1:]  # salta la prima riga (header)
