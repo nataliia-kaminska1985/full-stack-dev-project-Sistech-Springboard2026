@@ -4,7 +4,7 @@ from pathlib import Path
 
 # Intestazione (header) del file CSV
 HEADER = ["game_id", "game_mode", "human_score", "human_symbol",
-          "computer_score", "computer_symbol", "total_games", "timestamp"]
+          "computer_score", "computer_symbol", "draws", "total_games", "timestamp"]
 
 
 def getDesktopPath():
@@ -31,6 +31,7 @@ def getNextGameId():
 
 
 def saveStats(game_mode, human_score, human_symbol, computer_score, computer_symbol, total_games):
+    draws = total_games - human_score - computer_score  # pareggi
     game_id = getNextGameId()
     file_exists = STATS_FILE.exists()
 
@@ -40,7 +41,7 @@ def saveStats(game_mode, human_score, human_symbol, computer_score, computer_sym
         if not file_exists:
             writer.writerow(HEADER)  # l'header si scrive solo la prima volta
         writer.writerow([game_id, game_mode, human_score, human_symbol,
-                         computer_score, computer_symbol, total_games,
+                         computer_score, computer_symbol, draws, total_games,
                          datetime.now().strftime("%Y-%m-%d %H:%M:%S")])
 
 

@@ -171,10 +171,8 @@ class TrisGUI:
             table.column(col, width=80, anchor="center")
         table.column("Data", width=150)
         for row in loadStats():
-            game_id, mode, h_score, h_sym, c_score, c_sym, total, ts = row
-            draws = int(total) - int(h_score) - int(c_score)  # pareggi
+            game_id, mode, h_score, h_sym, c_score, c_sym, draws, total, ts = row
             table.insert("", "end", values=(game_id, mode, h_score, c_score, draws, total, ts))
-        table.pack(padx=10, pady=10)
         # Sessione in corso (non ancora salvata nel file)
         if self.total_games > 0:
             draws = self.total_games - self.human_score - self.computer_score
