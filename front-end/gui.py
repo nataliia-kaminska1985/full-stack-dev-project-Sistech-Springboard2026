@@ -36,6 +36,7 @@ class TrisGUI:
         self.computer_score = 0
         self.total_games = 0
         self.current_player = "X"  # di chi e' il turno (modalita' 2 giocatori)
+        self.current_level = "medio"  # livello attuale (per salvare le statistiche)
 
         # --- Frame 1: stato (di chi e' il turno / chi ha vinto) ---
         status_frame = tk.Frame(root, bg=BG_COLOR)
@@ -61,7 +62,7 @@ class TrisGUI:
         for text, value in [("Facile", "facile"), ("Medio", "medio"),
                     ("Difficile", "difficile"), ("2 giocatori", "2giocatori")]:
             tk.Radiobutton(level_frame, text=text, variable=self.level, value=value,
-                           command=self.reset, bg=BG_COLOR, fg=TEXT_COLOR,
+                           command=self.changeLevel, bg=BG_COLOR, fg=TEXT_COLOR,
                            activebackground=BG_COLOR).pack(side="left", padx=5)
 
         # --- Frame 4: bottoni "Nuova partita" e "Fine gioco" ---
@@ -146,6 +147,20 @@ class TrisGUI:
         else:
             text = f"Tu: {self.human_score} | Computer: {self.computer_score} | Partite: {self.total_games}"
         self.score_label.config(text=text)
+
+    def changeLevel(self):
+    # Salva le partite del livello precedente prima di cambiare
+        if self.total_games > 0:
+            saveStats(self.current_level, self.human_score, self.human_symbol,
+                    self.computer_score, self.computer_symbol, self.total_games)
+        # Azzera il punteggio per il nuovo livello
+        self.human_score = 0
+        self.computer_score = 0
+        self.total_games = 0
+        self.updateScore()
+        self.current_level = self.level.get()
+        self.reset()
+
 
     def reset(self):
         self.game = Tris()
