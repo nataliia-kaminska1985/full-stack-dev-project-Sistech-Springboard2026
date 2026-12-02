@@ -18,7 +18,8 @@ Progetto finale del corso **Full Stack Developer – Springboard 2026 (Sistech)*
   | Difficile | Usa l'algoritmo **Minimax**: è quasi impossibile batterlo |
 - **Modalità 2 giocatori**: due persone giocano sullo stesso computer (X e O, a turno).
 - **Punteggio** in tempo reale: vittorie di X, vittorie di O e partite giocate.
-- **Statistiche salvate** in un file CSV (`tris_stats.csv`) sul Desktop.
+- **Statistiche salvate** in un file CSV (`tris_stats.csv`) sul Desktop: **una riga per ogni livello giocato**.
+  Quando cambi livello, le partite del livello precedente vengono salvate e il punteggio riparte da zero.
 - **Finestra "Statistiche"**: una tabella con tutte le sessioni salvate e con la sessione in corso.
   Colonne: ID, Livello, X, O, **Pareggi**, Partite, Data.
 
@@ -78,11 +79,17 @@ full-stack-dev-project-Sistech-Springboard2026/
 
 ## 📊 Statistiche
 
-Quando chiudi il gioco, i risultati vengono salvati nel file `tris_stats.csv` sul Desktop.
+I risultati vengono salvati nel file `tris_stats.csv` sul Desktop:
+- quando **cambi livello** (si salvano le partite del livello precedente);
+- quando **chiudi il gioco** con "Fine gioco" o con la X della finestra.
+
+Ogni livello giocato ha la sua riga, così è facile confrontare i risultati.
+
+> ⚠️ Se fermi il programma dal terminale (`Ctrl + C`), le partite della sessione in corso non vengono salvate.
 
 | Colonna | Significato |
 |---|---|
-| `game_id` | Numero della sessione |
+| `game_id` | Numero della riga (sessione di gioco su un livello) |
 | `game_mode` | Livello o modalità (facile, medio, difficile, 2giocatori) |
 | `human_score` | Vittorie di X |
 | `human_symbol` | Simbolo del giocatore (X) |
